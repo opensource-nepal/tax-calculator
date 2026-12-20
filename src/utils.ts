@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react'
 import type { BreakdownRow, TaxResult, MaritalStatus, Breakpoints } from './types'
 import { TAX_SLABS_INDIVIDUAL, TAX_SLABS_COUPLE } from './constants'
-import { isNil, isNumber } from 'lodash'
 
 export function fmtRaw(n: number | undefined | null): string {
   if (n === undefined || n === null || Number.isNaN(n)) {
@@ -71,14 +70,14 @@ export function buildTaxResult(
   let ssfEnabled = false
 
   // add ssf
-  if (isNumber(ssfContribution) && isNumber(ssfDeduction)) {
+  if (typeof ssfContribution === 'number' && typeof ssfDeduction === 'number') {
     annual += (ssfContribution - ssfDeduction) * 12
     grossMonthly += ssfContribution
     ssfEnabled = ssfDeduction > 0
   }
 
   // add yearly bonus
-  if (isNumber(yearlyBonus)) {
+  if (typeof yearlyBonus === 'number') {
     annual += yearlyBonus
   }
 
@@ -100,7 +99,9 @@ export function buildTaxResult(
 }
 
 export function useWindowWidth(): number {
-  const [width, setWidth] = useState<number>(isNil(window) ? 1024 : window.innerWidth)
+  const [width, setWidth] = useState(() =>
+    typeof window === 'undefined' ? 1024 : window.innerWidth
+  )
 
   useEffect(() => {
     const handler = () => setWidth(window.innerWidth)
